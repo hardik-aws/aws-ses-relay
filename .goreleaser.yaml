@@ -1,0 +1,81 @@
+version: 2
+
+project_name: aws-ses-relay
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: aws-ses-relay
+    main: .
+    binary: aws-ses-relay
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{ .Version }}
+      - -X main.commit={{ .ShortCommit }}
+      - -X main.date={{ .Date }}
+
+archives:
+  - id: aws-ses-relay
+    formats: [tar.gz]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+dockers:
+  - id: aws-ses-relay-amd64
+    goos: linux
+    goarch: amd64
+    use: buildx
+    dockerfile: Dockerfile.goreleaser
+    image_templates:
+      - "hardikaws/aws-ses-relay:{{ .Version }}-amd64"
+    build_flag_templates:
+      - --platform=linux/amd64
+
+  - id: aws-ses-relay-arm64
+    goos: linux
+    goarch: arm64
+    use: buildx
+    dockerfile: Dockerfile.goreleaser
+    image_templates:
+      - "hardikaws/aws-ses-relay:{{ .Version }}-arm64"
+    build_flag_templates:
+      - --platform=linux/arm64
+
+docker_manifests:
+  - name_template: "hardikaws/aws-ses-relay:{{ .Version }}"
+    image_templates:
+      - "hardikaws/aws-ses-relay:{{ .Version }}-amd64"
+      - "hardikaws/aws-ses-relay:{{ .Version }}-arm64"
+  - name_template: "hardikaws/aws-ses-relay:latest"
+    image_templates:
+      - "hardikaws/aws-ses-relay:{{ .Version }}-amd64"
+      - "hardikaws/aws-ses-relay:{{ .Version }}-arm64"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  draft: false
+  prerelease: auto

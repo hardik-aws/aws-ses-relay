@@ -1,0 +1,118 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.0.3 Chrome/140.0.7339.249 Electron/38.7.0 Safari/537.36" version="29.0.3">
+  <diagram id="aws-ses-relay-arch" name="aws-ses-relay">
+    <mxGraphModel dx="1306" dy="873" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client" value="Application&#xa;(SMTP client)" style="rounded=1;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=13;fontStyle=1;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="10" y="470" width="150" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="relaybox" value="" style="rounded=1;html=1;fillColor=#F9F9F9;strokeColor=#666666;verticalAlign=top;fontSize=13;fontStyle=1;align=left;spacingLeft=14;spacingTop=10;backgroundOutline=0;textShadow=1;shadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="330" y="110" width="430" height="960" as="geometry" />
+        </mxCell>
+        <mxCell id="ipfilter" value="①  IP / CIDR allow-list listener&#xa;internal/ipfilter&#xa;&#xa;Rejects non-allowlisted source IP at Accept()&#xa;— before any SMTP byte is read." style="rounded=1;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="160" width="370" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="smtpd" value="SMTP server&#xa;mhale/smtpd&#xa;&#xa;TLS / STARTTLS (min TLS 1.2)  ·  MaxSize cap&#xa;idle Timeout  ·  MsgIDHandler → relay.Send" style="rounded=1;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="310" width="370" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="addrfilter" value="②  Address filter&#xa;internal/relay · FilterAddresses&#xa;&#xa;sender allow regex  ·  recipient deny regex&#xa;denied → 5xx" style="rounded=1;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="460" width="370" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ratelimit" value="③  Per-IP rate limit&#xa;internal/ratelimit&#xa;&#xa;token bucket  ·  -rate / -burst&#xa;over-limit → 451 4.7.0" style="rounded=1;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="610" width="370" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="quota" value="④  Send-quota guard  (opt-in)&#xa;internal/relay/ses · quota.go&#xa;&#xa;polls ses:GetAccount&#xa;≥ threshold of 24h cap → 451 4.7.0" style="rounded=1;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="760" width="370" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="sesclient" value="⑤  SES relay client&#xa;internal/relay/ses · relay.go&#xa;&#xa;SendEmail(RawMessage)  ·  ctx timeout&#xa;SES error → SMTP code (injection-safe:&#xa;only sanitized code on the wire)  ·  optional Config Set" style="rounded=1;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="360" y="910" width="370" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin HTTP&#xa;internal/admin&#xa;&#xa;/healthz · /readyz · /metrics&#xa;Prometheus collectors&#xa;(bind private iface)" style="rounded=1;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="930" y="600" width="270" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="prom" value="Prometheus" style="rounded=1;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=13;fontStyle=1;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="1000" y="800" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="awsbox" value="AWS" style="rounded=1;html=1;fillColor=#FFF8E1;strokeColor=#FF9900;verticalAlign=top;fontSize=14;fontStyle=1;align=left;spacingLeft=14;spacingTop=10;dashed=1;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="930" y="880" width="440" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="ses" value="Amazon SES v2 API&#xa;&#xa;SendEmail (Raw)  ·  GetAccount" style="rounded=1;html=1;fillColor=#FFE0B2;strokeColor=#FF9900;fontSize=13;fontStyle=1;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="970" y="930" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" value="IAM role  (EC2 instance / ECS-EKS task role)&#xa;short-lived creds via default provider chain" style="rounded=1;html=1;fillColor=#FFE0B2;strokeColor=#FF9900;fontSize=12;align=left;spacingLeft=12;verticalAlign=middle;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" vertex="1">
+          <mxGeometry x="970" y="1060" width="360" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_ip" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6C8EBF;strokeWidth=2;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;backgroundOutline=0;flowAnimation=1;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="client" target="ipfilter" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_ip_lbl" value="TCP connect" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_client_ip" vertex="1" connectable="0">
+          <mxGeometry x="-0.1" y="-1" relative="1" as="geometry">
+            <mxPoint x="-91" y="100" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ip_smtpd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="ipfilter" target="smtpd" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_smtpd_addr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="smtpd" target="addrfilter" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_smtpd_addr_lbl" value="EHLO · MAIL · RCPT · DATA" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_smtpd_addr" vertex="1" connectable="0">
+          <mxGeometry x="0.55" relative="1" as="geometry">
+            <mxPoint x="15" y="-21" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_addr_rate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D6B656;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="addrfilter" target="ratelimit" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rate_quota" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D6B656;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="ratelimit" target="quota" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_quota_ses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82B366;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="quota" target="sesclient" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_quota_ses_lbl" value="all checks pass" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_quota_ses" vertex="1" connectable="0">
+          <mxGeometry x="0.6" relative="1" as="geometry">
+            <mxPoint y="-22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ses_api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#FF9900;strokeWidth=2;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="sesclient" target="ses" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ses_api_lbl" value="HTTPS · SendEmail(Raw)" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_ses_api" vertex="1" connectable="0">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <mxPoint x="-65" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_iam_ses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#FF9900;strokeWidth=2;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="iam" target="ses" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_iam_ses_lbl" value="signs requests (SigV4)" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_iam_ses" vertex="1" connectable="0">
+          <mxGeometry x="0.3" relative="1" as="geometry">
+            <mxPoint x="10" y="-4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_prom_admin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B85450;strokeWidth=2;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;backgroundOutline=0;textShadow=1;flowAnimation=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="1" source="prom" target="admin" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prom_admin_lbl" value="scrape /metrics" style="edgeLabel;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;" parent="e_prom_admin" vertex="1" connectable="0">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint y="17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_reply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#999999;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.5;entryX=0.5;entryY=1;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;fontColor=default;flowAnimation=1;" parent="1" source="sesclient" target="client" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="85" y="975" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_reply_lbl" value="SMTP reply:  250 queued as   /  4xx retry  /  5xx permanent" style="edgeLabel;html=1;fontSize=11;fontColor=default;labelBackgroundColor=#FFFFFF;backgroundOutline=0;textShadow=1;editable=1;movable=1;resizable=1;rotatable=1;deletable=1;locked=0;connectable=1;convertToSvg=1;" parent="e_reply" vertex="1" connectable="0">
+          <mxGeometry x="0.1" y="10" relative="1" as="geometry">
+            <mxPoint x="-35" y="100" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
