@@ -21,3 +21,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `DOCKERHUB.md`: Docker Hub repository description.
 - README **Alertmanager** section: use the relay as an Alertmanager `smtp_smarthost`
   to deliver alerts through SES without SMTP credentials.
+
+### Security
+
+- Build with Go 1.26.5 to pick up the `crypto/tls` fix for
+  [GO-2026-5856](https://pkg.go.dev/vuln/GO-2026-5856) (Encrypted Client Hello
+  privacy leak). Pinned in `go.mod` and both CI/release workflows.
