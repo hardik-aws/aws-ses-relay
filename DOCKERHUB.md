@@ -92,7 +92,7 @@ The relay exposes metrics at `/metrics` and works as an Alertmanager
 `smtp_smarthost`, letting Alertmanager deliver email alerts through SES without
 storing SES SMTP credentials. See the
 [repository README](https://github.com/hardik-aws/aws-ses-relay#alertmanager)
-for the full setup.
+for the full setup. A pre-configured Grafana dashboard is also provided in the repository at [`grafana/aws-ses-relay.json`](https://github.com/hardik-aws/aws-ses-relay/blob/main/grafana/aws-ses-relay.json).
 
 ## Source & docs
 
